@@ -7,7 +7,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." >/dev/null 2>&1 && pwd)"
 RUN="$ROOT/skills/lorefall/scripts/run_codex.sh"
 FAKE="$ROOT/tests/fixtures/bin"
 
-repo="$(mktemp -d "${TMPDIR:-/tmp}/lf-repo.XXXXXX")"
+# 正規化(macOS の $TMPDIR は末尾スラッシュ付きで二重スラッシュになるため、run_codex 側の cd&&pwd と揃える)
+repo="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/lf-repo.XXXXXX")" && pwd)"
 pf="$(mktemp)"; of="$(mktemp)"
 argv_log="$(mktemp)"
 printf 'plan task\n' > "$pf"

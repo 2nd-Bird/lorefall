@@ -47,15 +47,15 @@ repo_root="$(cd "$repo_root" >/dev/null 2>&1 && pwd)"
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/lorefall-codex.XXXXXX")"
 trap 'rm -rf "$scratch"' EXIT
 
+# codex の argv を組み立てる(リダイレクトは watchdog 呼び出し側で適用する)。
+# 注意: macOS の bash 3.2 + `set -u` では空配列の "${arr[@]}" 展開が unbound エラーになるため、
+# 条件付き += で積む(空配列を展開しない)。
+codex_argv=(codex exec)
 # 対象 repo が git 管理外のときだけ git チェックを飛ばす(管理下なら付けない)。
-git_check_flag=()
 if ! git -C "$repo_root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  git_check_flag=(--skip-git-repo-check)
+  codex_argv+=(--skip-git-repo-check)
 fi
-
-# codex の argv(リダイレクトは watchdog 呼び出し側で適用する)。
-codex_argv=(codex exec
-  "${git_check_flag[@]}"
+codex_argv+=(
   --cd "$repo_root"
   -s read-only
   -c tools.web_search=true

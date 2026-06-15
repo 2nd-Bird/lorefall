@@ -8,7 +8,7 @@ RUN="$ROOT/skills/lorefall/scripts/run_codex.sh"
 FAKE="$ROOT/tests/fixtures/bin"
 
 # fixture git repo を作る(read-only 保証 = 実行後に worktree が不変であることを検査)
-repo="$(mktemp -d "${TMPDIR:-/tmp}/lf-fixrepo.XXXXXX")"
+repo="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/lf-fixrepo.XXXXXX")" && pwd)"
 ( cd "$repo" && git init -q && printf 'hello\n' > a.txt && git add -A && git -c user.email=t@t -c user.name=t commit -qm init )
 before="$(git -C "$repo" status --porcelain; git -C "$repo" rev-parse HEAD)"
 
