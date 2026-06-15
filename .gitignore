@@ -3,6 +3,10 @@
 *.log
 /tmp/
 
+# Lorefall が書き出す成果物(各自の repo に生成される)
+lorefall-*-*.md
+.claude/plans/
+
 .DS_Store
 Thumbs.db
 *~

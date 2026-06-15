@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# fake codex — テスト用スタブ。本物の代わりに PATH 先頭へ置く。
+# - 受け取った argv を $LF_CODEX_ARGV_LOG(設定時)へ記録する。
+# - stdin(プロンプト)は読み捨てる。
+# - `-o <file>` / `--output-last-message <file>` で指定された先に固定の最終メッセージを書く。
+# - $LF_CODEX_EXIT(設定時)の終了コードで終わる。既定 0。
+# - $LF_CODEX_SLEEP(設定時)秒だけスリープしてから動く(watchdog テスト用)。
+
+if [ -n "${LF_CODEX_ARGV_LOG:-}" ]; then
+  printf '%s\n' "$*" > "$LF_CODEX_ARGV_LOG"
+fi
+
+cat >/dev/null 2>&1 || true
+
+if [ -n "${LF_CODEX_SLEEP:-}" ]; then
+  sleep "$LF_CODEX_SLEEP"
+fi
+
+out=""
+prev=""
+for a in "$@"; do
+  if [ "$prev" = "-o" ] || [ "$prev" = "--output-last-message" ]; then
+    out="$a"
+  fi
+  prev="$a"
+done
+
+if [ -n "$out" ]; then
+  printf 'FAKE CODEX PLAN OUTPUT\n' > "$out"
+fi
+
+exit "${LF_CODEX_EXIT:-0}"
