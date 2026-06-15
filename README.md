@@ -16,8 +16,12 @@ It **never auto‑triggers** and you **never pick a mode**: a panel costs N× th
 mode from your task (defaulting to `plan`). Planning is the default and the main use; the other modes are
 there when you need them.
 
-The name is the idea: *lore* (the knowledge of a higher, mythic tier) *falls* — descends out of the model
-tier you can't run and into the subscriptions you already have.
+The name is the whole idea: *lore* — the way Claude **Fable 5** (the Mythos‑tier model that sits *above*
+Opus) *judges* — *falls* out of the tier you can't run and into the **Claude + Codex subscriptions you
+already pay for**. Concretely, the judge wears a short **distillation of Fable 5's own system prompt** — just
+its judgment posture (evidence over assertion, blind‑spot hunting, stable judgment), none of the product
+machinery. No extra API bill, no higher tier: two coding agents you already have, plus a Mythos‑tier *way of
+judging* on top.
 
 ```
   /lorefall <one task>
