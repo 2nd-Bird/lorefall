@@ -1,0 +1,133 @@
+# Lorefall
+
+**You already pay for two strong coding agents. Make them disagree before you commit to a plan.**
+
+Lorefall is a [Claude Code](https://claude.com/claude-code) skill for the **planning step** of a project.
+It takes one hard task, fans it out to **Opus 4.8 and GPT‑5.5 (via the Codex CLI) in parallel** — each
+working the problem independently, with web search and a shell, neither seeing the other's work — then has
+Opus **judge** both plans into one executable PLAN, grounded in where they agreed, where they clashed, what
+only one of them saw, and what they both missed.
+
+The name is the idea: *lore* (the knowledge of a higher, mythic tier) *falls* — descends out of the model
+tier you can't run and into the subscriptions you already have.
+
+```
+                       ┌──────────────┐
+                  ┌──▶  │  Opus 4.8    │ ─┐   (web + shell, independent, blind)
+   one planning   │     └──────────────┘  │   ┌──────────────┐
+   task  ───▶ fan ┤                        ├─▶ │   Opus 4.8   │ ──▶ one executable PLAN
+            out   │     ┌──────────────┐  │    │  (judge +    │     + audit trail
+                  └──▶  │  GPT‑5.5      │ ─┘    │  synthesize) │     (consensus · contradictions ·
+                        │  (Codex CLI) │       └──────────────┘      partial · unique · blind spots)
+                        └──────────────┘
+```
+
+## Why this exists
+
+A single model planning your work is *confidently wrong* in ways you can't see from one answer. Run the same
+task independently twice and the reasoning paths, tool calls, and sources diverge — even for the *same*
+model. Synthesizing two independent attempts beats running one. Lorefall harvests that divergence instead of
+manufacturing it: **no "skeptic" / "optimizer" personas** — every panelist gets your task verbatim and
+answers it straight. The judge is where the answers meet.
+
+## How it's different from `fusion-fable`
+
+Lorefall is a **plan‑only** descendant of the excellent
+[`fusion-fable`](https://github.com/duolahypercho/fusion-fable) (general‑purpose panel→judge). The
+differences are deliberate:
+
+- **Planning, not Q&A or code‑merge.** Panelists produce *implementation plans*; the judge produces one
+  executable PLAN, not a prose answer.
+- **The PLAN is a file**, not a chat message — `Context / files to change / steps / existing code to reuse /
+  risks / how to verify`, at a granularity you can start from immediately.
+- **An audit trail you can trust the plan by**: every decision is attributed to the panelist that raised it.
+- **Graceful downgrade**: no Codex CLI? It falls back to two independent Opus 4.8 runs (`opus4.8-4.8`).
+
+## The panels
+
+| Slug | Panel | Requires |
+| --- | --- | --- |
+| `opus4.8-gpt5.5` | Opus 4.8 + **GPT‑5.5** (Codex CLI) in parallel → Opus judges | the `codex` CLI (default) |
+| `opus4.8-4.8` | the **same prompt run twice** as two independent Opus 4.8 panelists → Opus judges | nothing |
+
+## Requirements
+
+Lorefall is **standalone** — it does *not* depend on any other skill. The GPT‑5.5 panelist is invoked by
+the bundled `scripts/run_codex.sh`, which calls `codex exec` directly.
+
+- **[Claude Code](https://claude.com/claude-code)** (the CLI), with the session model set to **Opus 4.8**.
+  The panelist subagents and the judge inherit the session model, so on another model the slug is nominal,
+  not literal. Lorefall uses Claude Code's subagents and local shell — see *Where it runs* below.
+- A **shell**: macOS, Linux, or **Windows via WSL** (the scripts are bash; Windows users run Claude Code +
+  Codex inside WSL).
+- **For the default `opus4.8-gpt5.5` panel — the [Codex CLI](https://github.com/openai/codex):**
+  - the binary must be named **`codex`** and be **on `PATH`** (the script runs `command -v codex`; if it's
+    missing, Lorefall automatically drops to the `opus4.8-4.8` panel — it never hard‑fails).
+  - **logged in / authenticated**: either a ChatGPT plan with GPT‑5.5 access (`codex login`) **or** an
+    `OPENAI_API_KEY` — whichever you already use. Lorefall does not configure auth; it uses your existing
+    Codex setup, so it runs **inside your subscription**.
+  - a recent **`codex exec`** that accepts `--cd`, `-s workspace-write`, `-c tools.web_search=true`,
+    `-c model_reasoning_effort=…`, and `-o` (tested against `codex-cli` **0.139**; older builds may differ).
+  - the **model is taken from your Codex config** (`~/.codex/config.toml`) — `run_codex.sh` passes no `-m`,
+    so it uses whatever default *you* have set. If your default isn't GPT‑5.5, that's the model that
+    answers; edit your config or the script if you want to pin one.
+- The **`opus4.8-4.8` panel needs nothing** beyond Claude Code on Opus — zero external setup.
+
+### Where it runs
+
+This is a **Claude Code skill** (directory‑based, runs with your local permissions). It needs your machine's
+shell and your locally‑installed, logged‑in `codex` — and it uses Claude Code subagents to run the panel.
+
+**It does not run in Claude Desktop or the claude.ai web app.** Those run skills as zipped uploads inside a
+managed sandbox that has neither your local Codex login nor subagents, so the panel can't be assembled there.
+If you only use Claude Desktop/web, this skill isn't for your setup (yet).
+
+## Install
+
+```bash
+git clone https://github.com/2nd-Bird/lorefall.git
+cd lorefall
+./install.sh
+```
+
+Installs the skill to `~/.claude/skills/lorefall` and the command to `~/.claude/commands/lorefall.md`.
+Restart Claude Code (or `/reload-skills`).
+
+## Use it
+
+- **Natural language** (primary path — the skill auto‑triggers on planning intent):
+  > "Plan how to add retry + backoff to the ingest worker."
+- **Slash command:** `/lorefall <your planning task>`
+
+Every run writes the PLAN to a file and prints a summary plus the five‑section audit trail —
+**Consensus / Contradictions / Partial coverage / Unique insights / Blind spots** — each point attributed to
+the panelist that raised it.
+
+## The Fable persona
+
+The judge wears the **[Fable persona](skills/lorefall/references/fable_persona.md)** — the judgment posture
+of Claude Fable 5, the Mythos‑tier model that sits above Opus. We distilled it from Fable 5's own system
+prompt down to the part that matters for planning: not its product machinery (tools, citations, artifacts,
+safety), but its *way of judging* — evidence over assertion, effort proportional to difficulty, active
+blind‑spot hunting, stable judgment over long inputs.
+
+**The full original prompt is not bundled here** — the judge reads only the short distilled persona, which is
+all the planning behavior needs. That's the whole pitch: *lore falls* — the Mythos‑tier way of judging,
+distilled into the Opus + Codex subscriptions you already pay for.
+
+## Cost & latency
+
+A panel costs roughly N× a single answer in tokens and runs as slow as its slowest panelist. That's the
+trade: spend more to stop being confidently wrong where a bad plan is expensive. It runs inside your existing
+Claude Code + Codex subscriptions — but it does **not** bypass their usage limits, and we make no guarantee
+about quotas or extra API charges. For quick, low‑stakes planning, just ask one model.
+
+## Disclaimer
+
+Not affiliated with or endorsed by Anthropic or OpenAI. *Claude*, *Opus*, *Fable*, and *Codex* are
+trademarks of their respective owners and are used here only descriptively, to say what this tool is
+compatible with. This project does not redistribute Anthropic's system prompt.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Derived from `fusion-fable` (MIT); see [NOTICE.md](NOTICE.md).

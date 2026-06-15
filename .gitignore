@@ -1,0 +1,12 @@
+**/fable_prompt_full.md
+**/references/*_full.md
+*.log
+/tmp/
+
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.idea/
+.vscode/
