@@ -4,24 +4,31 @@
 
 **You already pay for two strong coding agents. Make them disagree before you commit to a plan.**
 
-Lorefall is a [Claude Code](https://claude.com/claude-code) skill for the **planning step** of a project.
-It takes one hard task, fans it out to **Opus 4.8 and GPT‑5.5 (via the Codex CLI) in parallel** — each
-working the problem independently, with web search and a shell, neither seeing the other's work — then has
-Opus **judge** both plans into one executable PLAN, grounded in where they agreed, where they clashed, what
-only one of them saw, and what they both missed.
+Lorefall is a [Claude Code](https://claude.com/claude-code) skill for the **high‑stakes calls** of a
+project — planning, analysis, audits, hard decisions, merge reviews. You fire it explicitly with
+**`/lorefall <your task>`**; it takes that one hard task, fans it out to **Opus 4.8 and GPT‑5.5 (via the
+Codex CLI) in parallel** — each working the problem independently, with web search and a shell, neither
+seeing the other's work — then has Opus **judge** both attempts into one executable artifact, grounded in
+where they agreed, where they clashed, what only one of them saw, and what they both missed.
+
+It **never auto‑triggers** and you **never pick a mode**: a panel costs N× the tokens of a single answer, so
+*when* to spend it is your call (like deliberately choosing the top‑tier model), and the judge infers the
+mode from your task (defaulting to `plan`). Planning is the default and the main use; the other modes are
+there when you need them.
 
 The name is the idea: *lore* (the knowledge of a higher, mythic tier) *falls* — descends out of the model
 tier you can't run and into the subscriptions you already have.
 
 ```
-                       ┌──────────────┐
-                  ┌──▶  │  Opus 4.8    │ ─┐   (web + shell, independent, blind)
-   one planning   │     └──────────────┘  │   ┌──────────────┐
-   task  ───▶ fan ┤                        ├─▶ │   Opus 4.8   │ ──▶ one executable PLAN
-            out   │     ┌──────────────┐  │    │  (judge +    │     + audit trail
-                  └──▶  │  GPT‑5.5      │ ─┘    │  synthesize) │     (consensus · contradictions ·
-                        │  (Codex CLI) │       └──────────────┘      partial · unique · blind spots)
-                        └──────────────┘
+  /lorefall <one task>
+          │                  ┌──────────────┐
+          │            ┌───▶ │  Opus 4.8    │ ──┐   (web + shell, independent, blind)
+          ▼            │     └──────────────┘   │    ┌──────────────┐
+        fan out ───────┤                         ├─▶ │   Opus 4.8   │ ──▶ one executable artifact
+                       │     ┌──────────────┐   │    │  (judge +    │     (mode-shaped) + audit trail
+                       └───▶ │  GPT‑5.5      │ ──┘    │  synthesize) │     (consensus · contradictions ·
+                             │  (Codex CLI) │        └──────────────┘      partial · unique · blind spots)
+                             └──────────────┘
 ```
 
 ## Why this exists
@@ -34,15 +41,20 @@ answers it straight. The judge is where the answers meet.
 
 ## How it's different from `fusion-fable`
 
-Lorefall is a **plan‑only** descendant of the excellent
-[`fusion-fable`](https://github.com/duolahypercho/fusion-fable) (general‑purpose panel→judge). The
-differences are deliberate:
+Lorefall is a focused **fork** of the excellent
+[`fusion-fable`](https://github.com/duolahypercho/fusion-fable) (general‑purpose panel→judge), tuned for
+deliberate, file‑producing judgment work. The differences are deliberate:
 
-- **Planning, not Q&A or code‑merge.** Panelists produce *implementation plans*; the judge produces one
-  executable PLAN, not a prose answer.
-- **The PLAN is a file**, not a chat message — `Context / files to change / steps / existing code to reuse /
-  risks / how to verify`, at a granularity you can start from immediately.
-- **An audit trail you can trust the plan by**: every decision is attributed to the panelist that raised it.
+- **Explicit‑only, cost‑aware.** fusion‑fable can auto‑trigger on intent; Lorefall fires *only* when you run
+  `/lorefall`, so you decide when to spend a panel — its whole reason for existing is keeping that cost
+  under your control.
+- **The result is a file**, not a chat message — for `plan` that's `Context / files to change / steps /
+  existing code to reuse / risks / how to verify`, at a granularity you can start from immediately. Chat
+  gets a concise Fable‑voice synthesis and the path.
+- **An audit trail you can trust the artifact by**: a Decision‑provenance table plus the five‑section audit
+  trail live in the file, every decision attributed to the panelist that raised it.
+- **Modes without the prompt**: `plan` (default) / `analysis` / `audit` / `hard-decision` /
+  `merge-judgment`, inferred from your task — all non‑mutating.
 - **Graceful downgrade**: no Codex CLI? It falls back to two independent Opus 4.8 runs (`opus4.8-4.8`).
 
 ## The panels
@@ -108,22 +120,22 @@ think about.
 /lorefall audit -- <your task>        # optional: force a mode
 ```
 
-Every run writes the PLAN to a single file — the plan body, a **Decision provenance** table, and the
-five‑section audit trail (**Consensus / Contradictions / Partial coverage / Unique insights / Blind
-spots**), each point attributed to the panelist that raised it. In chat you get back a **concise,
-Fable‑voice synthesis** — the decision, the few choices that matter, any unresolved high‑impact conflict in
-one line, and the path to the file — not the full report.
+Every run writes the artifact to a single file — the body (for `plan`: the plan itself), a **Decision
+provenance** table, and the five‑section audit trail (**Consensus / Contradictions / Partial coverage /
+Unique insights / Blind spots**), each point attributed to the panelist that raised it. In chat you get back
+a **concise, Fable‑voice synthesis** — the decision, the few choices that matter, any unresolved high‑impact
+conflict in one line, and the path to the file — not the full report.
 
 ## The Fable persona
 
 The judge wears the **[Fable persona](skills/lorefall/references/fable_persona.md)** — the judgment posture
 of Claude Fable 5, the Mythos‑tier model that sits above Opus. We distilled it from Fable 5's own system
-prompt down to the part that matters for planning: not its product machinery (tools, citations, artifacts,
+prompt down to the part that matters for judging: not its product machinery (tools, citations, artifacts,
 safety), but its *way of judging* — evidence over assertion, effort proportional to difficulty, active
 blind‑spot hunting, stable judgment over long inputs.
 
 **The full original prompt is not bundled here** — the judge reads only the short distilled persona, which is
-all the planning behavior needs. That's the whole pitch: *lore falls* — the Mythos‑tier way of judging,
+all the judging behavior needs. That's the whole pitch: *lore falls* — the Mythos‑tier way of judging,
 distilled into the Opus + Codex subscriptions you already pay for.
 
 ## Modes
