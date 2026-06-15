@@ -1,0 +1,4 @@
+# Lorefall shellcheck 設定
+# SC1091: source 先(common.sh / test_helpers.sh)を静的に追えない件の info。
+# これらは実行時に動的パスで source するため静的解決できないが、実体はテストで検証済み。
+disable=SC1091

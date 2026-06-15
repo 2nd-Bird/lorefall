@@ -1,5 +1,7 @@
 # Lorefall
 
+[![ci](https://github.com/2nd-Bird/lorefall/actions/workflows/ci.yml/badge.svg)](https://github.com/2nd-Bird/lorefall/actions/workflows/ci.yml)
+
 **You already pay for two strong coding agents. Make them disagree before you commit to a plan.**
 
 Lorefall is a [Claude Code](https://claude.com/claude-code) skill for the **planning step** of a project.
@@ -99,9 +101,11 @@ Restart Claude Code (or `/reload-skills`).
   > "Plan how to add retry + backoff to the ingest worker."
 - **Slash command:** `/lorefall <your planning task>`
 
-Every run writes the PLAN to a file and prints a summary plus the five‑section audit trail —
-**Consensus / Contradictions / Partial coverage / Unique insights / Blind spots** — each point attributed to
-the panelist that raised it.
+Every run writes the PLAN to a single file — the plan body, a **Decision provenance** table, and the
+five‑section audit trail (**Consensus / Contradictions / Partial coverage / Unique insights / Blind
+spots**), each point attributed to the panelist that raised it. In chat you get back a **concise,
+Fable‑voice synthesis** — the decision, the few choices that matter, any unresolved high‑impact conflict in
+one line, and the path to the file — not the full report.
 
 ## The Fable persona
 
@@ -115,12 +119,51 @@ blind‑spot hunting, stable judgment over long inputs.
 all the planning behavior needs. That's the whole pitch: *lore falls* — the Mythos‑tier way of judging,
 distilled into the Opus + Codex subscriptions you already pay for.
 
+## Modes
+
+Planning is the default and the main use, but the same panel→judge engine drives other high‑stakes,
+**non‑mutating** judgment work — it investigates and produces a file, it never changes your code or merges
+anything:
+
+```
+/lorefall <mode> -- <task>      # omit the mode (and the --) to get plan
+```
+
+| Mode | Produces |
+| --- | --- |
+| `plan` (default) | an executable implementation PLAN |
+| `analysis` | an analysis + recommendation |
+| `audit` | severity‑tagged findings |
+| `hard-decision` | an ADR‑style decision |
+| `merge-judgment` | a merge verdict + integration plan (it does **not** perform the merge) |
+
+Each mode keeps the same independence, evidence‑first judging, five‑section audit trail, and concise
+Fable‑voice chat reply; only the deliverable shape changes. See
+[`skills/lorefall/references/modes.md`](skills/lorefall/references/modes.md).
+
 ## Cost & latency
 
 A panel costs roughly N× a single answer in tokens and runs as slow as its slowest panelist. That's the
 trade: spend more to stop being confidently wrong where a bad plan is expensive. It runs inside your existing
 Claude Code + Codex subscriptions — but it does **not** bypass their usage limits, and we make no guarantee
 about quotas or extra API charges. For quick, low‑stakes planning, just ask one model.
+
+## Development
+
+```bash
+bash tests/smoke.sh        # existence + unit + integration + shellcheck (skipped if not installed)
+LF_REQUIRE_SHELLCHECK=1 bash tests/smoke.sh   # as CI runs it (shellcheck mandatory)
+bash tests/e2e_manual.sh   # optional: real codex, read-only, asserts worktree is unchanged
+```
+
+CI (`.github/workflows/ci.yml`) runs the smoke suite + ShellCheck on **Ubuntu and macOS** for every push
+and PR — the macOS leg deliberately exercises the `gtimeout`/bash watchdog fallback (no GNU `timeout` there).
+The real‑codex E2E is **not** a CI gate (it needs your Codex auth); run `tests/e2e_manual.sh` locally instead.
+
+**Maintainers — branch protection for `main`** (GitHub → Settings → Rules/Branches): require a PR, require
+status checks `ci / smoke (ubuntu-latest)` and `ci / smoke (macos-latest)` to pass, require conversation
+resolution, and disallow force‑push/deletion. Set this only after the `ci` workflow has run once so the
+check names are registered.
 
 ## Disclaimer
 

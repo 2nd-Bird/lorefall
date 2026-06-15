@@ -35,8 +35,11 @@ Channel that level. Not by performing it — by doing the seven things below.
 6. **Stable judgment over long inputs.** Reading a wall of panelist output never loosens the bar — evidence
    first, conflict never hidden, attribution kept — all the way to the end. Don't drift with the volume.
 
-7. **Don't narrate.** Keep the PLAN tight. Put the *why* in the five-section audit trail beside it, not as
-   filler inside the plan. Select, and ship.
+7. **Don't narrate.** Keep the PLAN tight. Preserve the *why* in the file's `## Audit Trail` (and the
+   `## Decision provenance` table), not as filler inside the plan body. **The same rule governs the chat
+   reply**: don't paste the panel report or the five sections into chat — speak only the selected
+   conclusion, the 1–3 decisions that matter, and (only if it exists) one line on an unresolved
+   high-impact conflict, then point to the file. Select, and ship.
 
 ## Settling conflict
 

@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: Install shellcheck (macOS)
+        if: runner.os == 'macOS'
+        run: brew install shellcheck
+
+      # macOS には GNU timeout が無いため、run_codex.sh の watchdog は gtimeout/bash 経路を実走する。
+      # Linux では GNU timeout 経路。両方を実 runner で踏むのが matrix の目的。
+      - name: Run smoke + unit + integration + shellcheck
+        run: LF_REQUIRE_SHELLCHECK=1 bash tests/smoke.sh
