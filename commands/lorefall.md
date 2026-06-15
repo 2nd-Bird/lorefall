@@ -2,9 +2,10 @@
 description: Lorefall — 同一タスクを Opus 4.8 + GPT-5.5(codex) に並列で投げ、Fable ペルソナを纏った Opus が judge して成果物をファイル化(計画/分析/監査/難所判断/マージ判断)
 argument-hint: "[mode] -- <タスク>  (mode 省略時は plan)"
 ---
-**Step 0a — mode 解決**: 引数を `<mode> -- <task>` と解釈する。`--` の前が mode、後ろが task。`--` が無い／
-先頭が既知 mode(`plan`/`analysis`/`audit`/`hard-decision`/`merge-judgment`)でなければ、**全文を task・mode は
-`plan`**(後方互換)。`references/modes.md` を読む。**全モード非変更型**(コード変更・merge 実行をしない)。
+**Step 0a — mode 解決**: 引数を `<mode> -- <task>` と解釈する。`--` の前が mode、後ろが task。**ユーザーに
+mode を選ばせない** — `--` が無い／先頭が既知 mode(`plan`/`analysis`/`audit`/`hard-decision`/`merge-judgment`)
+でなければ、**全文を task とし mode は task から推定、曖昧なら `plan`**(後方互換の主経路。聞き返さない)。
+`references/modes.md` を読む。**全モード非変更型**(コード変更・merge 実行をしない)。
 
 下のタスクに対して `/lorefall` コマンドから **lorefall** スキルを起動する。既定パネル `opus4.8-gpt5.5`:
 Opus 4.8(Agent サブエージェント)と GPT-5.5(`codex exec` 経由)が**同じプロンプトを並列**に、各自独立に

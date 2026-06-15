@@ -97,9 +97,16 @@ Restart Claude Code (or `/reload-skills`).
 
 ## Use it
 
-- **Natural language** (primary path — the skill auto‑triggers on planning intent):
-  > "Plan how to add retry + backoff to the ingest worker."
-- **Slash command:** `/lorefall <your planning task>`
+Lorefall is **explicit‑invocation only** — you fire it, it never auto‑triggers on a "plan this" / "analyze
+this" intent. A panel is N× the tokens of a single answer, so *when* to spend it is your call, the same way
+you'd deliberately pick the top‑tier model. And you **never pick a mode**: give it the task and the judge
+infers the mode (defaulting to `plan`); the `<mode> --` form is an optional override, not a step you have to
+think about.
+
+```bash
+/lorefall <your task>                 # mode inferred from the task; defaults to plan
+/lorefall audit -- <your task>        # optional: force a mode
+```
 
 Every run writes the PLAN to a single file — the plan body, a **Decision provenance** table, and the
 five‑section audit trail (**Consensus / Contradictions / Partial coverage / Unique insights / Blind
@@ -126,7 +133,8 @@ Planning is the default and the main use, but the same panel→judge engine driv
 anything:
 
 ```
-/lorefall <mode> -- <task>      # omit the mode (and the --) to get plan
+/lorefall <task>                # mode inferred from the task (defaults to plan)
+/lorefall <mode> -- <task>      # optional: pin the mode explicitly
 ```
 
 | Mode | Produces |

@@ -11,14 +11,17 @@ Lorefall は計画専用ではない。同じ panel→judge 基盤を、Fable �
 `merge-judgment` も「マージの可否と統合方針を出す」までで、実際の merge はしない。`audit` もコードを直さない。
 （パネリストの codex は `-s read-only`、Opus パネリストも調査と計画に徹する。）
 
-## ルーティング
+## 発動とルーティング
 
-呼び出し形は `/lorefall <mode> -- <task>`。区切り `--` の**前**を mode、**後ろ**を task(verbatim) とみなす。
+**発動は明示のみ**: ユーザーが `/lorefall` を打つ、または「lorefallで」と指名したときだけ起動する。
+「計画して」「監査して」等の一般的 intent では自動起動しない（パネルは高コスト＝意図的に撃つ道具）。
 
-- `--` が無い、または先頭トークンが既知 mode でない → **全文を task とし、mode は `plan`**（後方互換）。
-- 自然言語起動（コマンド無し）では意図から mode を推定するが、**曖昧なら `plan`** を選ぶ。
-- 既知 mode: `plan` / `analysis` / `audit` / `hard-decision` / `merge-judgment`。
-- ルーティングはコードではなく、この表と各 `rubrics/<mode>.md` の明示規則で行う。
+**モードはユーザーに選ばせない**。呼び出し形は `/lorefall <mode> -- <task>`（`--` の前が mode、後ろが task）:
+
+- `--` が無い／先頭が既知 mode でない → **全文を task とし、mode は task から推定。曖昧なら `plan`**。
+- ユーザーが `--` で mode を明示したらそれに従う（上級者向けの任意上書き。必須ではない）。
+- 既知 mode: `plan`（既定）/ `analysis` / `audit` / `hard-decision` / `merge-judgment`。
+- ルーティングはコードではなく、この表と各 `rubrics/<mode>.md` の明示規則で行う。mode の判定で聞き返さない。
 
 ## モード一覧
 
